@@ -19,35 +19,105 @@
     }
     h1 {
       font-size: 28px;
-      margin: 8px 0 16px;
+      margin: 6px 0 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2563eb;
+    }
+    .stat-lbl {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #16a34a;
+      transition: width 0.25s ease;
     }
     .add-box {
       display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    input {
-      flex: 1;
-      font-size: 18px;
-      padding: 16px;
+    input[type="text"],
+    input[type="datetime-local"] {
+      font-size: 17px;
+      padding: 15px;
       border: 2px solid #cbd5e1;
       border-radius: 14px;
       background: #ffffff;
+      color: #111827;
     }
-    button.add-btn {
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+    .icon-btn,
+    .add-btn {
       font-size: 18px;
       font-weight: 700;
-      padding: 16px 22px;
       border: none;
       border-radius: 14px;
-      background: #2563eb;
       color: #ffffff;
       cursor: pointer;
-      min-height: 58px;
+      min-height: 56px;
+    }
+    .mic-btn {
+      width: 58px;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+    .mic-btn.listening {
+      background: #dc2626;
+    }
+    .add-btn {
+      padding: 0 20px;
+      background: #2563eb;
+      flex-shrink: 0;
+    }
+    .due-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .due-row label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .due-row input[type="datetime-local"] {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
     }
     h2 {
       font-size: 20px;
-      margin: 18px 0 10px;
+      margin: 16px 0 10px;
     }
     ul {
       list-style: none;
@@ -62,32 +132,65 @@
       align-items: center;
       gap: 12px;
       background: #ffffff;
-      padding: 16px;
+      padding: 15px;
       border-radius: 14px;
-      font-size: 19px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
     .check-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 3px solid #2563eb;
       background: transparent;
       flex-shrink: 0;
       cursor: pointer;
     }
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .task-text {
+      font-size: 19px;
+      word-break: break-word;
+    }
+    .task-due {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .overdue {
+      border-left: 6px solid #dc2626;
+    }
+    .overdue .task-due {
+      color: #dc2626;
+      font-weight: 700;
+    }
     .done-item {
       opacity: 0.65;
+    }
+    .done-item .task-text {
       text-decoration: line-through;
     }
     .done-btn {
       background: #16a34a;
       border-color: #16a34a;
     }
+    .del-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
     .empty {
       color: #64748b;
       font-size: 16px;
-      padding: 8px 0;
+      padding: 6px 0;
     }
   </style>
 </head>
@@ -95,9 +198,34 @@
   <div class="app">
     <h1>My Tasks</h1>
 
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-val" id="xpVal">0</div>
+        <div class="stat-lbl">XP</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="coinsVal">0</div>
+        <div class="stat-lbl">Coins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="streakVal">0d</div>
+        <div class="stat-lbl">Streak</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap" aria-label="Daily progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
     <div class="add-box">
-      <input id="taskInput" type="text" placeholder="Type a task..." />
+      <input id="taskInput" type="text" placeholder="Type or speak a task..." />
+      <button class="icon-btn mic-btn" id="micBtn" type="button" aria-label="Voice input">Mic</button>
       <button class="add-btn" id="addBtn" type="button">Add</button>
+    </div>
+
+    <div class="due-row">
+      <label for="dueInput">Due:</label>
+      <input id="dueInput" type="datetime-local" />
     </div>
 
     <h2>Pending</h2>
@@ -108,22 +236,73 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "daily_task_app_v1";
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const TASKS_KEY = "daily_task_app_tasks_v2";
+    const REWARDS_KEY = "daily_task_app_rewards_v2";
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
+    let rewards = JSON.parse(localStorage.getItem(REWARDS_KEY) || "null") || {
+      xp: 0,
+      coins: 0,
+      streak: 0,
+      lastDoneDate: null
+    };
 
     const taskInput = document.getElementById("taskInput");
+    const dueInput = document.getElementById("dueInput");
     const addBtn = document.getElementById("addBtn");
+    const micBtn = document.getElementById("micBtn");
     const pendingList = document.getElementById("pendingList");
     const completedList = document.getElementById("completedList");
+    const xpVal = document.getElementById("xpVal");
+    const coinsVal = document.getElementById("coinsVal");
+    const streakVal = document.getElementById("streakVal");
+    const progressBar = document.getElementById("progressBar");
 
-    function saveTasks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    function saveAll() {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+      localStorage.setItem(REWARDS_KEY, JSON.stringify(rewards));
+    }
+
+    function formatDue(iso) {
+      if (!iso) return "";
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return "";
+      return dt.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function updateStreakOnComplete() {
+      const today = todayKey();
+      if (rewards.lastDoneDate === today) return;
+
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+
+      rewards.streak = rewards.lastDoneDate === yKey ? rewards.streak + 1 : 1;
+      rewards.lastDoneDate = today;
+    }
+
+    function renderStats() {
+      xpVal.textContent = rewards.xp;
+      coinsVal.textContent = rewards.coins;
+      streakVal.textContent = `${rewards.streak}d`;
+
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      progressBar.style.width = `${pct}%`;
     }
 
     function renderTasks() {
       pendingList.innerHTML = "";
       completedList.innerHTML = "";
 
+      const now = Date.now();
       const pending = tasks.filter(t => !t.done);
       const completed = tasks.filter(t => t.done);
 
@@ -135,16 +314,37 @@
       }
 
       pending.forEach(task => {
+        const isOverdue = task.due && new Date(task.due).getTime() < now;
         const li = document.createElement("li");
+        if (isOverdue) li.classList.add("overdue");
+
         const btn = document.createElement("button");
         btn.className = "check-btn";
         btn.setAttribute("aria-label", "Mark complete");
         btn.onclick = () => toggleTask(task.id);
 
-        const span = document.createElement("span");
-        span.textContent = task.text;
+        const body = document.createElement("div");
+        body.className = "task-body";
 
-        li.append(btn, span);
+        const textEl = document.createElement("div");
+        textEl.className = "task-text";
+        textEl.textContent = task.text;
+        body.appendChild(textEl);
+
+        if (task.due) {
+          const dueEl = document.createElement("div");
+          dueEl.className = "task-due";
+          dueEl.textContent = (isOverdue ? "Overdue: " : "Due: ") + formatDue(task.due);
+          body.appendChild(dueEl);
+        }
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "X";
+        del.setAttribute("aria-label", "Delete task");
+        del.onclick = () => deleteTask(task.id);
+
+        li.append(btn, body, del);
         pendingList.appendChild(li);
       });
 
@@ -157,27 +357,93 @@
         btn.setAttribute("aria-label", "Mark pending");
         btn.onclick = () => toggleTask(task.id);
 
-        const span = document.createElement("span");
-        span.textContent = task.text;
+        const body = document.createElement("div");
+        body.className = "task-body";
 
-        li.append(btn, span);
+        const textEl = document.createElement("div");
+        textEl.className = "task-text";
+        textEl.textContent = task.text;
+        body.appendChild(textEl);
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "X";
+        del.setAttribute("aria-label", "Delete task");
+        del.onclick = () => deleteTask(task.id);
+
+        li.append(btn, body, del);
         completedList.appendChild(li);
       });
+
+      renderStats();
     }
 
     function addTask() {
       const text = taskInput.value.trim();
       if (!text) return;
-      tasks.unshift({ id: Date.now(), text, done: false });
+      tasks.unshift({
+        id: Date.now(),
+        text,
+        due: dueInput.value || "",
+        done: false,
+        rewarded: false
+      });
       taskInput.value = "";
-      saveTasks();
+      dueInput.value = "";
+      saveAll();
       renderTasks();
     }
 
     function toggleTask(id) {
-      tasks = tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t));
-      saveTasks();
+      tasks = tasks.map(t => {
+        if (t.id !== id) return t;
+        const nextDone = !t.done;
+        if (nextDone && !t.rewarded) {
+          rewards.xp += 10;
+          rewards.coins += 5;
+          t.rewarded = true;
+          updateStreakOnComplete();
+        }
+        return { ...t, done: nextDone };
+      });
+      saveAll();
       renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveAll();
+      renderTasks();
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        micBtn.classList.add("listening");
+        micBtn.textContent = "...";
+        recognition.start();
+      });
+
+      recognition.onresult = event => {
+        const spoken = event.results[0][0].transcript;
+        taskInput.value = spoken;
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "Mic";
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "Mic";
+      };
+    } else {
+      micBtn.style.display = "none";
     }
 
     addBtn.addEventListener("click", addTask);
