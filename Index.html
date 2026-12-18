@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Tasks</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f8;
+      color: #111827;
+      padding: 16px;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 8px 0 16px;
+    }
+    .add-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      font-size: 18px;
+      padding: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    button.add-btn {
+      font-size: 18px;
+      font-weight: 700;
+      padding: 16px 22px;
+      border: none;
+      border-radius: 14px;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+      min-height: 58px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 18px 0 10px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 19px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .check-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #2563eb;
+      background: transparent;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .done-item {
+      opacity: 0.65;
+      text-decoration: line-through;
+    }
+    .done-btn {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+    .empty {
+      color: #64748b;
+      font-size: 16px;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>My Tasks</h1>
+
+    <div class="add-box">
+      <input id="taskInput" type="text" placeholder="Type a task..." />
+      <button class="add-btn" id="addBtn" type="button">Add</button>
+    </div>
+
+    <h2>Pending</h2>
+    <ul id="pendingList"></ul>
+
+    <h2>Completed</h2>
+    <ul id="completedList"></ul>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "daily_task_app_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const pendingList = document.getElementById("pendingList");
+    const completedList = document.getElementById("completedList");
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      pendingList.innerHTML = "";
+      completedList.innerHTML = "";
+
+      const pending = tasks.filter(t => !t.done);
+      const completed = tasks.filter(t => t.done);
+
+      if (pending.length === 0) {
+        pendingList.innerHTML = '<div class="empty">No pending tasks.</div>';
+      }
+      if (completed.length === 0) {
+        completedList.innerHTML = '<div class="empty">No completed tasks yet.</div>';
+      }
+
+      pending.forEach(task => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = "check-btn";
+        btn.setAttribute("aria-label", "Mark complete");
+        btn.onclick = () => toggleTask(task.id);
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+
+        li.append(btn, span);
+        pendingList.appendChild(li);
+      });
+
+      completed.forEach(task => {
+        const li = document.createElement("li");
+        li.className = "done-item";
+
+        const btn = document.createElement("button");
+        btn.className = "check-btn done-btn";
+        btn.setAttribute("aria-label", "Mark pending");
+        btn.onclick = () => toggleTask(task.id);
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+
+        li.append(btn, span);
+        completedList.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      tasks.unshift({ id: Date.now(), text, done: false });
+      taskInput.value = "";
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t));
+      saveTasks();
+      renderTasks();
+    }
+
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addTask();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
