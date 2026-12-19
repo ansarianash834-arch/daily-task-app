@@ -236,7 +236,12 @@
     Import JSON
     <input type="file" id="importInput" accept="application/json" style="display:none;" />
   </label>
+  <button type="button" id="clearCompletedBtn">Clear Done</button>
+<button type="button" id="clearAllBtn">Clear All</button>
+
 </div>
+    <p id="dueAlert" style="font-size:12px;color:#f59e0b;margin:4px 0 8px;"></p>
+
 
 
     <h2>Pending</h2>
@@ -503,6 +508,43 @@ document.getElementById("importInput")?.addEventListener("change", async (e) => 
   const data = JSON.parse(await file.text());
   if (data.daily_task_app_tasks_v2) localStorage.setItem("daily_task_app_tasks_v2", data.daily_task_app_tasks_v2);
   if (data.daily_task_app_rewards_v2) localStorage.setItem("daily_task_app_rewards_v2", data.daily_task_app_rewards_v2);
+  location.reload();
+});
+  function checkDueTasks() {
+  const alertEl = document.getElementById("dueAlert");
+  if (!alertEl) return;
+  const raw = localStorage.getItem("daily_task_app_tasks_v2");
+  if (!raw) {
+    alertEl.textContent = "";
+    return;
+  }
+  try {
+    const list = JSON.parse(raw);
+    const now = Date.now();
+    const dueSoon = list.filter(t => !t.done && t.due && new Date(t.due).getTime() <= now).length;
+    alertEl.textContent = dueSoon ? `${dueSoon} task ka time ho gaya / overdue hai.` : "";
+  } catch {
+    alertEl.textContent = "";
+  }
+}
+
+checkDueTasks();
+setInterval(checkDueTasks, 60000);
+
+document.getElementById("clearCompletedBtn")?.addEventListener("click", () => {
+  const raw = localStorage.getItem("daily_task_app_tasks_v2");
+  if (!raw) return;
+  try {
+    const list = JSON.parse(raw);
+    const remaining = list.filter(t => !t.done);
+    localStorage.setItem("daily_task_app_tasks_v2", JSON.stringify(remaining));
+    location.reload();
+  } catch {}
+});
+
+document.getElementById("clearAllBtn")?.addEventListener("click", () => {
+  if (!confirm("Saare tasks (purane aur aaj ke) delete karne hain?")) return;
+  localStorage.setItem("daily_task_app_tasks_v2", JSON.stringify([]));
   location.reload();
 });
 
