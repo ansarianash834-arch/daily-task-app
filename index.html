@@ -229,6 +229,15 @@
       <label for="dueInput">Due:</label>
       <input id="dueInput" type="datetime-local" />
     </div>
+    <p id="micStatus" style="font-size:12px;opacity:0.8;margin:6px 0;"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+  <button type="button" id="exportBtn">Export JSON</button>
+  <label style="cursor:pointer;padding:6px 10px;border:1px solid #555;border-radius:6px;">
+    Import JSON
+    <input type="file" id="importInput" accept="application/json" style="display:none;" />
+  </label>
+</div>
+
 
     <h2>Pending</h2>
     <ul id="pendingList"></ul>
@@ -459,6 +468,43 @@
         navigator.serviceWorker.register("./sw.js");
       });
     }
+function updateMicOnlineUI() {
+  const micBtn = document.getElementById("micBtn");
+  const statusEl = document.getElementById("micStatus");
+  if (!micBtn) return;
+  const online = navigator.onLine;
+  micBtn.disabled = !online;
+  micBtn.style.opacity = online ? "1" : "0.45";
+  if (statusEl) {
+    statusEl.textContent = online ? "" : "Offline me mic band hai. Type karke task add karo.";
+  }
+}
+updateMicOnlineUI();
+window.addEventListener("online", updateMicOnlineUI);
+window.addEventListener("offline", updateMicOnlineUI);
+
+document.getElementById("exportBtn")?.addEventListener("click", () => {
+  const payload = {
+    daily_task_app_tasks_v2: localStorage.getItem("daily_task_app_tasks_v2") || "[]",
+    daily_task_app_rewards_v2: localStorage.getItem("daily_task_app_rewards_v2") || "{}"
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "daily-tasks-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("importInput")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const data = JSON.parse(await file.text());
+  if (data.daily_task_app_tasks_v2) localStorage.setItem("daily_task_app_tasks_v2", data.daily_task_app_tasks_v2);
+  if (data.daily_task_app_rewards_v2) localStorage.setItem("daily_task_app_rewards_v2", data.daily_task_app_rewards_v2);
+  location.reload();
+});
 
   </script>
 </body>
